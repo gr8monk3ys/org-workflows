@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Fast gate that Claude Code runs before a session can finish. This repo holds
+# only reusable workflow YAML and has no linter configured, so the gate checks
+# that every .yml/.yaml file under .github/ parses (python3 with PyYAML) and is
+# a mapping. It is also the full check before a PR; GitHub validates the
+# workflows themselves when a consumer calls them.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+python3 - <<'PY'
+import pathlib
+import sys
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("verify: PyYAML is missing (python3 -m pip install pyyaml)")
+
+files = sorted(p for p in pathlib.Path(".github").rglob("*") if p.suffix in {".yml", ".yaml"})
+if not files:
+    sys.exit("verify: no YAML files under .github/")
+failed = 0
+for path in files:
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as err:
+        print(f"FAIL {path}: {err}")
+        failed += 1
+        continue
+    if not isinstance(doc, dict):
+        print(f"FAIL {path}: top level is {type(doc).__name__}, not a mapping")
+        failed += 1
+        continue
+    print(f"ok   {path}")
+print(f"{len(files) - failed}/{len(files)} YAML files parse")
+sys.exit(1 if failed else 0)
+PY
