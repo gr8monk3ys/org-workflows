@@ -25,8 +25,9 @@ them every time, not only when one happens to trigger:
   (examples and templates stay readable). Ask for a value; never work around
   the rule with a shell command.
 - **Personal notes** go in `CLAUDE.local.md` (gitignored).
-- **Tests:** `./scripts/verify` is the one gate: every YAML file under
-  `.github/` must parse. A hook runs it before a session can finish and won't
+- **Tests:** `./scripts/verify` is the one gate: workflows pass `actionlint`,
+  JSON and YAML parse, relative Markdown links resolve and shell scripts pass
+  `shellcheck`. CI runs it on every pull request. A hook runs it before a session can finish and won't
   let it end while it fails. Never skip, weaken or delete a check to get it
   green.
 
