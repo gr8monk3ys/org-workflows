@@ -23,6 +23,7 @@ account and the org.
 | `reusable-trufflehog.yml` | Verified-secret scan. | — |
 | `reusable-osv.yml` | OSV dependency-vulnerability scan. | — |
 | `reusable-trivy.yml` | Trivy filesystem scan. | — |
+| `reusable-zizmor.yml` | Security check of the caller's own workflows (unpinned actions, untrusted text in `run`, broad permissions). Fails on high-severity findings only. | — |
 | `reusable-precommit.yml` | Runs the repo's `pre-commit` config. | — |
 | `reusable-release-please.yml` | release-please PRs and tags. Needs the repo setting *"Allow GitHub Actions to create and approve pull requests"* — it was off in 20 of 22 repos and every run died at PR creation. | — |
 
